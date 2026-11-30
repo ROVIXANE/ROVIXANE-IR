@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Dashboard: a button set to "Not mapped" stays unmapped instead of being re-matched on the next render.
+- Dashboard: the remote options menu no longer runs its action twice when opened a second time.
+- Dashboard: the connection pill shows the real Wi-Fi state right after loading.
+- Dashboard: favorite stars expose their state, and the factory-reset sheet no longer repeats its warning as the field label.
+- Firmware: signals without an explicit repeat now use the configured default repeats (the store no longer writes `repeat: 1`).
+- Android wrapper: opens the device dashboard instead of a `file:///android_asset` page missing from the APK.
+
 ## [3.0.1] - 2026-12-02
 
 ### Fixed

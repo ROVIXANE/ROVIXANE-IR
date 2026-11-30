@@ -71,9 +71,14 @@ static bool normaliseSignal(JsonObject s, size_t index, bool strict, String &err
   if (kind == "ac") kind = "protocol";  // V1 accepted this spelling but never sent it
   if (kind != "protocol" && kind != "raw") kind = "protocol";
   s["kind"] = kind;
-  uint8_t repeat = s["repeat"] | 1;
-  if (repeat == 0 || repeat > 10) repeat = 1;
-  s["repeat"] = repeat;
+  // Only normalise an explicit per-signal repeat. Writing a concrete value for
+  // signals that never set one made the dashboard's "default repeats" setting
+  // impossible to apply, because transmit() prefers the signal's own value.
+  if (s.containsKey("repeat")) {
+    int repeat = s["repeat"] | 1;
+    if (repeat < 1 || repeat > 10) repeat = 1;
+    s["repeat"] = repeat;
+  }
   if (kind == "raw") {
     JsonArray timings = s["timings"].as<JsonArray>();
     if (!timings) {

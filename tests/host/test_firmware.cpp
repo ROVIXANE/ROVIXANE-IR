@@ -274,6 +274,27 @@ static void testSignalsAndSending() {
         "empty database accepted and normalised");
   d = asJson(get("/api/signals"));
   CHECK(d["profiles"].size() == 0, "empty database has no profiles");
+
+  // A signal without its own repeat must fall back to the configured default
+  // instead of the store baking repeat:1 into the database.
+  CHECK(post("/api/config", "{\"irRepeat\":3}").code == 200,
+        "default repeat configured");
+  CHECK(put("/api/signals", R"({"format":"ihr-signals","profiles":[
+    {"id":"prep","name":"Repeat","signals":[
+      {"id":"srep","label":"Power","kind":"protocol","protocol":"NEC",
+       "value":"0x00FF00FF","bits":32}]}]})").code == 200,
+        "signal without a repeat accepted");
+  d = asJson(get("/api/signals"));
+  CHECK(!d["profiles"][0]["signals"][0].as<JsonObject>().containsKey("repeat"),
+        "no hard-coded repeat is written for a repeatless signal");
+  IRsend::tx = IrTxRecord();
+  CHECK(post("/api/send", "{\"profileId\":\"prep\",\"signalId\":\"srep\"}").code == 200,
+        "repeatless signal sent");
+  CHECK(IRsend::tx.calls == 3, "configured default repeat applied");
+  CHECK(post("/api/config", "{\"irRepeat\":1}").code == 200,
+        "default repeat restored");
+  CHECK(put("/api/signals", "{\"format\":\"ihr-signals\"}").code == 200,
+        "database cleared after the repeat check");
 }
 
 static void testLearning() {

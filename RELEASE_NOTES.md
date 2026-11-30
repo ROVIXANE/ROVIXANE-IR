@@ -1,13 +1,13 @@
-# ROVIXANE-IR-v2.0.0 — Universal Infrared Remote
+# ROVIXANE-IR-v3.0.1 — Universal Infrared Remote
 
-ROVIXANE IR v2.0.0 is a complete V2 of the ESP8266 universal IR remote: a mobile-first dashboard with TV, AC, fan, set-top-box and custom remotes, per-button learning, favorites, crash-safe storage, a first-run security setup, and phone-browser OTA updates.
+ROVIXANE IR v3.0.1 is the stable V3 release of the ESP8266 universal IR remote: a mobile-first dashboard with TV, AC, fan, set-top-box and custom remotes, per-button learning, favorites, crash-safe storage, a first-run security setup, and phone-browser OTA updates.
 
-> The previously published v1.0.0 release and its legacy `ihr-universal-ir-remote-*` assets are intentionally left unchanged. v2.0.0 assets follow the `rovixane-ir-nodemcuv2-v2.0.0.*` naming.
+> The previously published v1.0.0 release and its legacy `ihr-universal-ir-remote-*` assets are intentionally left unchanged. v3.0.1 assets follow the `rovixane-ir-nodemcuv2-v3.0.1.*` naming.
 
 ## What this release contains
 
-- NodeMCU ESP8266 firmware: `rovixane-ir-nodemcuv2-v2.0.0.bin`
-- SHA-256 checksum: `rovixane-ir-nodemcuv2-v2.0.0.sha256.txt`
+- NodeMCU ESP8266 firmware: `rovixane-ir-nodemcuv2-v3.0.1.bin`
+- SHA-256 checksum: `rovixane-ir-nodemcuv2-v3.0.1.sha256.txt`
 - Source, tests and documentation in this repository
 
 The firmware is compiled by GitHub Actions with Arduino CLI 1.6.0, ESP8266 core 3.1.2, ArduinoJson 7.4.2 and IRremoteESP8266 2.8.6. The BIN is checked for non-zero size and a valid ESP8266 image header before publishing.
@@ -50,11 +50,11 @@ See [WIRING.md](https://github.com/ROVIXANE/ROVIXANE-IR/blob/main/WIRING.md) for
 
 ## Install from Android / Termux
 
-1. Download `rovixane-ir-nodemcuv2-v2.0.0.bin` from the **Assets** section.
+1. Download `rovixane-ir-nodemcuv2-v3.0.1.bin` from the **Assets** section.
 2. Optionally verify the download:
 
    ```sh
-   sha256sum -c rovixane-ir-nodemcuv2-v2.0.0.sha256.txt
+   sha256sum -c rovixane-ir-nodemcuv2-v3.0.1.sha256.txt
    ```
 
 3. Install esptool in Termux:
@@ -75,7 +75,7 @@ See [WIRING.md](https://github.com/ROVIXANE/ROVIXANE-IR/blob/main/WIRING.md) for
    ```sh
    python3 -m esptool --chip esp8266 --port /dev/ttyUSB0 --baud 115200 \
      write_flash --flash_size 4MB1M 0x00000 \
-     rovixane-ir-nodemcuv2-v2.0.0.bin
+     rovixane-ir-nodemcuv2-v3.0.1.bin
    ```
 
 6. Reconnect power. Your phone should see `ROVIXANE-IR-Setup`; open `http://192.168.4.1` and create the admin password.
@@ -85,8 +85,8 @@ If flashing stalls at “Connecting…”, hold the board’s **FLASH** button w
 ## Updating from v1.0.0
 
 - Keep a backup first: **Settings → Download backup**.
-- Flash the v2.0.0 BIN with esptool, or use **Settings → Firmware update** on a device already running V2.
-- `/config.json` and `/signals.json` are preserved when the filesystem is not erased. V1 flat config and signals are normalised to the V2 schema on load.
+- Flash the v3.0.1 BIN with esptool, or use **Settings → Firmware update** on a device already running v2.0.0 or later.
+- `/config.json` and `/signals.json` are preserved when the filesystem is not erased. V1 flat config and signals are normalised to the current schema on load.
 - A fresh device starts in setup mode; existing V1 configurations with login disabled remain open (change that in Settings).
 
 ## Security notes

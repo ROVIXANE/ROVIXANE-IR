@@ -50,6 +50,8 @@
     confirmDeleteProfile: ['Delete this remote and all of its buttons?', 'এই রিমোট ও এর সব বাটন মুছে ফেলবেন?'],
     confirmDeleteSignal: ['Delete this button? The learned signal stays available for other buttons.', 'এই বাটনটি মুছবেন? শেখা সংকেত অন্য বাটনের জন্য থাকবে।'],
     confirmFactory: ['Factory reset erases every remote, button and setting. Type RESET to confirm.', 'ফ্যাক্টরি রিসেট সব রিমোট, বাটন ও সেটিংস মুছে ফেলবে। নিশ্চিত করতে RESET লিখুন।'],
+    factoryConfirmLbl: ['Type RESET to confirm', 'নিশ্চিত করতে RESET লিখুন'],
+    noButtons: ['No buttons yet. Add one to start.', 'এখনো বাটন নেই। শুরু করতে একটি যোগ করুন।'],
     confirmRestart: ['Restart the device now?', 'এখন ডিভাইস রিস্টার্ট করবেন?'],
     factoryHint: ['Factory reset started. Reconnect to the ROVIXANE-IR-Setup Wi-Fi after reboot.', 'ফ্যাক্টরি রিসেট শুরু হয়েছে। রিস্টার্টের পর ROVIXANE-IR-Setup Wi-Fi-তে আবার সংযোগ করুন।'],
     restarting: ['Restarting…', 'রিস্টার্ট হচ্ছে…'],
@@ -265,7 +267,7 @@
     ariaTheme: ['Toggle theme', 'থিম বদলান'], ariaLanguage: ['Switch language', 'ভাষা বদলান'],
     ariaMainNav: ['Main navigation', 'প্রধান নেভিগেশন'], ariaBack: ['Back', 'ফিরে যান'],
     ariaFavorite: ['Favorite', 'প্রিয়'], ariaMore: ['More options', 'আরও অপশন'],
-    aboutText: ['ROVIXANE IR V2 — offline universal IR remote for ESP8266.', 'ROVIXANE IR V2 — ESP8266-এর জন্য অফলাইন সার্বজনীন IR রিমোট।']
+    aboutText: ['ROVIXANE IR V3 — offline universal IR remote for ESP8266.', 'ROVIXANE IR V3 — ESP8266-এর জন্য অফলাইন সার্বজনীন IR রিমোট।']
   };
 
   var BTN = {
@@ -462,6 +464,7 @@
         });
         applyI18n();
         fillConfig();
+        renderStatusPill();
         renderAll();
         if (state.cfg.setupRequired) showSetup(true);
         // Persist the template layout on first use so button ids stay stable.
@@ -520,7 +523,9 @@
   function autoMap(p) {
     if (!Array.isArray(p.signals)) p.signals = [];
     p.buttons.forEach(function (b) {
-      if (b.signalId && signalFor(p, b)) return;
+      // Only infer a mapping for buttons that never had one. A button the user
+      // explicitly set to "Not mapped" keeps signalId '' and must stay empty.
+      if (typeof b.signalId === 'string') return;
       var aliases = ALIASES[b.key] || [];
       if (!aliases.length) return;
       for (var i = 0; i < p.signals.length; i++) {
@@ -578,7 +583,7 @@
       '<span class="device-icon" style="--tint:' + esc(p.color || meta.color) + '">' + esc(p.icon || meta.icon) + '</span>' +
       '<span class="device-info"><strong>' + esc(text(p, 'name') || p.name) + '</strong>' +
       '<small>' + esc(catLabel(p.category)) + ' · ' + mapped + '/' + p.buttons.length + ' ' + esc(t('mappedCount')) + '</small></span>' +
-      '<button class="star-btn" type="button" aria-label="' + esc(t('favorite')) + '">' + (p.favorite ? '★' : '☆') + '</button>';
+      '<button class="star-btn" type="button" aria-label="' + esc(t('favorite')) + '" aria-pressed="' + (p.favorite ? 'true' : 'false') + '">' + (p.favorite ? '★' : '☆') + '</button>';
     card.addEventListener('click', function (ev) {
       if (ev.target && ev.target.classList.contains('star-btn')) {
         ev.stopPropagation();
@@ -801,7 +806,7 @@
     if (!p.buttons.length) {
       var empty = document.createElement('p');
       empty.className = 'empty';
-      empty.textContent = state.editing ? t('addButton') : t('emptyHome');
+      empty.textContent = state.editing ? t('addButton') : t('noButtons');
       $('remoteBody').appendChild(empty);
     }
     if (isAc) {
@@ -993,7 +998,6 @@
     sig.labelBn = b.labelBn || (state.lang === 'bn' ? sig.label : '');
     sig.icon = buttonIcon(b);
     sig.color = b.color || '#4f8cff';
-    sig.repeat = 1;
     sig.verified = true;
     if (cap.kind === 'raw') {
       sig.kind = 'raw';
@@ -1028,7 +1032,7 @@
   // ---------------------------------------------------------------------
   function openRemoteMenu(p) {
     var html = sheetTitle(t('profileMenu')) +
-      '<div class="menu-list">' +
+      '<div class="menu-list" id="remoteMenuList">' +
       '<button type="button" class="menu-item" data-act="edit">✎ ' + esc(t('editLayout')) + '</button>' +
       '<button type="button" class="menu-item" data-act="rename">✎ ' + esc(t('rename')) + '</button>' +
       '<button type="button" class="menu-item" data-act="duplicate">⧉ ' + esc(t('duplicate')) + '</button>' +
@@ -1036,7 +1040,9 @@
       '<button type="button" class="menu-item danger" data-act="delete">🗑 ' + esc(t('delete')) + '</button>' +
       '</div>';
     openSheet(html, null);
-    var box = $('sheetBody');
+    // Bind to the menu itself, not the persistent #sheetBody: a listener on
+    // #sheetBody would accumulate on every open and run each action twice.
+    var box = $('remoteMenuList');
     box.addEventListener('click', function (ev) {
       var item = ev.target.closest('.menu-item');
       if (!item) return;
@@ -1539,7 +1545,7 @@
   function confirmFactory() {
     openSheet(sheetTitle(t('factoryReset')) +
       '<p class="muted">' + esc(t('confirmFactory')) + '</p>' +
-      '<label><span>' + esc(t('confirmFactory')) + '</span><input id="factoryConfirm" autocomplete="off"></label>',
+      '<label><span>' + esc(t('factoryConfirmLbl')) + '</span><input id="factoryConfirm" autocomplete="off"></label>',
       function () {
         if ($('factoryConfirm').value.trim() !== 'RESET') { toast(t('confirmFactory'), true); return; }
         post('/api/factory-reset', { confirm:'RESET' }).then(function () {
@@ -1625,7 +1631,7 @@
     ensureLayout(p);
     var sig = {
       id: uid('s'), label: cap.protocol || t('button'), labelBn: '',
-      icon: '⭐', color: '#4f8cff', repeat: 1, verified: true
+      icon: '⭐', color: '#4f8cff', verified: true
     };
     if (cap.kind === 'raw') {
       sig.kind = 'raw'; sig.protocol = 'RAW'; sig.timings = cap.timings || []; sig.khz = cap.khz || 38;

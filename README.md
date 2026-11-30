@@ -137,7 +137,7 @@ Wi-Fi ব্যর্থ হলে প্রায় ১২ সেকেন্�
 3. **Library Manager** → `ArduinoJson 7.4.2`, `IRremoteESP8266 2.8.6` ইনস্টল করুন।
 4. রিপোজিটরি ফোল্ডার খুলুন; `rovixane-ir.ino` অটো খুলবে। **folder-এর নাম হতে হবে `rovixane-ir`** (Arduino IDE-র নিয়ম)।
 5. Board: **NodeMCU 1.0 (ESP-12E Module)**, Flash Size: **4MB (FS:1MB OTA:~1019KB)**, CPU: **80 MHz**, Upload Speed: **115200**।
-6. Upload করুন; Serial Monitor 115200-এ `ROVIXANE IR 2.0.0 ready` দেখলে firmware চলছে।
+6. Upload করুন; Serial Monitor 115200-এ `ROVIXANE IR 3.0.1 ready` দেখলে firmware চলছে।
 
 `data/`-এ কোনো web ফাইল বদলালে আগে চালান:
 

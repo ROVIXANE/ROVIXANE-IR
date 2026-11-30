@@ -1,7 +1,7 @@
 {
   "name": "ROVIXANE IR — Universal Infrared Remote",
   "short_name": "ROVIXANE IR",
-  "description": "ROVIXANE IR V2 — offline universal infrared remote dashboard for NodeMCU ESP8266 (ESP-12E).",
+  "description": "ROVIXANE IR V3 — offline universal infrared remote dashboard for NodeMCU ESP8266 (ESP-12E).",
   "id": "/",
   "start_url": "/",
   "scope": "/",
