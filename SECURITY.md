@@ -22,7 +22,7 @@ You should receive an acknowledgement within a reasonable time. Please allow tim
 
 ## Device security notes
 
-- A fresh v2.0.0 device starts in **setup mode**: login is required by default and no admin password exists yet. Until you create one, mutation routes, IR transmit and OTA are blocked. The setup access point `ROVIXANE-IR-Setup` itself is open so you can reach that screen; set an AP password in **Settings** if other people can see the device.
+- A fresh device starts in **setup mode**: login is required by default and no admin password exists yet. Until you create one, mutation routes, IR transmit and OTA are blocked. The setup access point `ROVIXANE-IR-Setup` itself is open so you can reach that screen; set an AP password in **Settings** if other people can see the device.
 - Every state-changing request needs HTTP Basic auth (after setup), the `X-ROVIXANE-CSRF: 1` header and a JSON/multipart content type. This blocks cross-site form posts and simple text requests.
 - Secrets are masked in API responses (`"********"` plus `*Set` booleans) and intentionally omitted from backups. Restoring a backup never overwrites a stored password with a mask.
 - The dashboard is local-only HTTP. It does not provide HTTPS, user accounts or internet-facing protection. Do not port-forward it or expose it to the public internet.

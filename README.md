@@ -2,12 +2,15 @@
 
 [![CI](https://github.com/ROVIXANE/ROVIXANE-IR/actions/workflows/ci.yml/badge.svg)](https://github.com/ROVIXANE/ROVIXANE-IR/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ROVIXANE/ROVIXANE-IR?label=release)](https://github.com/ROVIXANE/ROVIXANE-IR/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **ROVIXANE IR** হলো NodeMCU ESP8266 ESP-12E-এর উপর ভিত্তি করে তৈরি একটি ওপেন-সোর্স, অফলাইন-ফার্স্ট Wi-Fi ইনফ্রারেড রিমোট। ফোনের ব্রাউজার থেকে টিভি, এসি, ফ্যান, সেট-টপ বক্স বা নিজের বানানো রিমোটের বাটন চাপুন, আসল রিমোট থেকে প্রতি বাটন আলাদা করে শিখুন, পছন্দের বাটন সেভ করুন—ইন্টারনেটের প্রয়োজন নেই।
 
 **English:** ROVIXANE IR is an open-source, offline-first universal infrared remote controller built on the NodeMCU ESP8266 ESP-12E. It serves a mobile-first dashboard directly from the microcontroller, learns signals from an existing remote, stores reusable profiles, and keeps every asset locally in the firmware.
 
-> **সংস্করণ:** এই শাখাটি **v3.0.2**। আগের প্রকাশিত **v1.0.0** release ও তার asset অপরিবর্তিত রাখা হয়েছে। v2.0.0 release GitHub Actions-এ host test ও বাস্তব ESP8266 compile সফল হলেই প্রকাশিত হয়।
+> **সংস্করণ:** এই শাখাটি **v3.0.2** — সর্বশেষ প্রকাশিত firmware। পুরোনো প্রকাশিত release (v1.0.0, v3.0.1) ও তাদের asset অপরিবর্তিত; নতুন BIN শুধু GitHub Actions-এ host test ও বাস্তব ESP8266 compile সফল হলে প্রকাশিত হয়।
+
+**English quick start:** Flash `rovixane-ir-nodemcuv2-v3.0.2.bin` from the [latest release](https://github.com/ROVIXANE/ROVIXANE-IR/releases/latest) with esptool (`4MB1M`), join the `ROVIXANE-IR-Setup` Wi-Fi, open `http://192.168.4.1`, create an admin password, then save your home Wi-Fi in **Settings**. Full steps: [docs/INSTALL.md](docs/INSTALL.md).
 
 ---
 
@@ -46,7 +49,7 @@
 
 ---
 
-## V2-তে নতুন কী
+## v3.0.2-এ নতুন কী
 
 | বৈশিষ্ট্য | কীভাবে কাজ করে |
 |---|---|
@@ -180,7 +183,7 @@ python3 tools/generate_assets.py
 
 | Method | Route | কাজ |
 |---|---|---|
-| GET | `/api/setup` নয়—`/api/config` | read-only config (পাসওয়ার্ড masked) |
+| GET | `/api/config` | read-only config (পাসওয়ার্ড masked) |
 | POST | `/api/setup` | প্রথম বুটে অ্যাডমিন পাসওয়ার্ড তৈরি (CSRF + JSON) |
 | GET/PUT | `/api/signals` | প্রোফাইল/বাটন পড়া, সম্পূর্ণ DB প্রতিস্থাপন |
 | POST | `/api/send` | `profileId` + `signalId` পাঠানো |
@@ -215,7 +218,7 @@ python3 tools/generate_assets.py
 | ফাইল / ফোল্ডার | কাজ |
 |---|---|
 | `rovixane-ir.ino` | Wi-Fi, web server, auth/CSRF, IR send/learn, OTA, API |
-| `Internals`: `IrEngine.h` | strict HEX/raw parse, protocol map, validated transmit |
+| `IrEngine.h` | strict HEX/raw parse, protocol map, validated transmit |
 | `AppConfig.*`, `Storage.*`, `SignalStore.*` | সেটিংস ও সংকেত LittleFS-এ crash-safe রাখে |
 | `OtaService.h` | streaming OTA, magic/সাইজ যাচাই, নিরাপদ abort |
 | `Compatibility.h` | GPIO/pin compatibility macros |
@@ -226,6 +229,10 @@ python3 tools/generate_assets.py
 | `tools/generate_assets.py` | `WebAssets.h` তৈরির টুল |
 | `tests/` | host tests, asset contract checks, real IR header check |
 | `.github/workflows/ci.yml` | host checks, firmware compile, artifact verification, release guard |
+| `.github/workflows/build-apk.yml` | Android wrapper APK build + artifact |
+| `app/`, `src/app-test.apk` | Android WebView wrapper (ডিভাইস ড্যাশবোর্ড খোলে) ও CI-বিল্ড ডিবাগ APK |
+| `docs/` | ইনস্টলেশন, ড্যাশবোর্ড ও FAQ গাইড; `docs/images/` ওয়্যারিং ডায়াগ্রাম |
+| `RELEASE_NOTES.md` | CI যে নোট দিয়ে GitHub release প্রকাশ করে |
 
 ---
 
