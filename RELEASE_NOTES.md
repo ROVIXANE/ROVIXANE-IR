@@ -1,13 +1,13 @@
-# ROVIXANE-IR-v3.0.1 — Universal Infrared Remote
+# ROVIXANE-IR-v3.0.2 — Universal Infrared Remote
 
-ROVIXANE IR v3.0.1 is the stable V3 release of the ESP8266 universal IR remote: a mobile-first dashboard with TV, AC, fan, set-top-box and custom remotes, per-button learning, favorites, crash-safe storage, a first-run security setup, and phone-browser OTA updates.
+ROVIXANE IR v3.0.2 is the stable V3 release of the ESP8266 universal IR remote: a mobile-first dashboard with TV, AC, fan, set-top-box and custom remotes, per-button learning, favorites, crash-safe storage, a first-run security setup, and phone-browser OTA updates.
 
-> The previously published v1.0.0 release and its legacy `ihr-universal-ir-remote-*` assets are intentionally left unchanged. v3.0.1 assets follow the `rovixane-ir-nodemcuv2-v3.0.1.*` naming.
+> The previously published v1.0.0 release and the v3.0.1 release are intentionally left unchanged. v3.0.2 assets follow the `rovixane-ir-nodemcuv2-v3.0.2.*` naming.
 
 ## What this release contains
 
-- NodeMCU ESP8266 firmware: `rovixane-ir-nodemcuv2-v3.0.1.bin`
-- SHA-256 checksum: `rovixane-ir-nodemcuv2-v3.0.1.sha256.txt`
+- NodeMCU ESP8266 firmware: `rovixane-ir-nodemcuv2-v3.0.2.bin`
+- SHA-256 checksum: `rovixane-ir-nodemcuv2-v3.0.2.sha256.txt`
 - Source, tests and documentation in this repository
 
 The firmware is compiled by GitHub Actions with Arduino CLI 1.6.0, ESP8266 core 3.1.2, ArduinoJson 7.4.2 and IRremoteESP8266 2.8.6. The BIN is checked for non-zero size and a valid ESP8266 image header before publishing.
@@ -23,6 +23,15 @@ The firmware is compiled by GitHub Actions with Arduino CLI 1.6.0, ESP8266 core 
 - **Crash-safe storage:** atomic writes, `.bak` recovery and a shared 20 KB limit. A corrupt or oversized database is never silently erased.
 - **Streaming OTA:** upload a `.bin` from the phone; magic/size checks and safe abort. The device restarts only after a verified finalize.
 - **English/Bangla UI** with dark/light theme and an embedded PWA manifest.
+
+## Fixed in 3.0.2
+
+- A button set to **Not mapped** stays unmapped instead of being re-matched on the next render.
+- The remote options menu no longer fires its action twice when reopened (duplicate, export and delete no longer run twice).
+- The connection pill shows the real Wi-Fi state immediately after loading instead of staying on "Connecting…" for the first poll.
+- Learned signals no longer force `repeat: 1`, so **Settings → Default repeats** now applies to newly learned buttons.
+- Favorite stars report their state to assistive technology, and the factory-reset sheet no longer repeats its warning as the field label.
+- The Android wrapper opens the device dashboard instead of a `file:///android_asset` page that does not exist in the APK (blank screen).
 
 ## Supported board
 
@@ -50,11 +59,11 @@ See [WIRING.md](https://github.com/ROVIXANE/ROVIXANE-IR/blob/main/WIRING.md) for
 
 ## Install from Android / Termux
 
-1. Download `rovixane-ir-nodemcuv2-v3.0.1.bin` from the **Assets** section.
+1. Download `rovixane-ir-nodemcuv2-v3.0.2.bin` from the **Assets** section.
 2. Optionally verify the download:
 
    ```sh
-   sha256sum -c rovixane-ir-nodemcuv2-v3.0.1.sha256.txt
+   sha256sum -c rovixane-ir-nodemcuv2-v3.0.2.sha256.txt
    ```
 
 3. Install esptool in Termux:
@@ -75,7 +84,7 @@ See [WIRING.md](https://github.com/ROVIXANE/ROVIXANE-IR/blob/main/WIRING.md) for
    ```sh
    python3 -m esptool --chip esp8266 --port /dev/ttyUSB0 --baud 115200 \
      write_flash --flash_size 4MB1M 0x00000 \
-     rovixane-ir-nodemcuv2-v3.0.1.bin
+     rovixane-ir-nodemcuv2-v3.0.2.bin
    ```
 
 6. Reconnect power. Your phone should see `ROVIXANE-IR-Setup`; open `http://192.168.4.1` and create the admin password.
@@ -85,7 +94,7 @@ If flashing stalls at “Connecting…”, hold the board’s **FLASH** button w
 ## Updating from v1.0.0
 
 - Keep a backup first: **Settings → Download backup**.
-- Flash the v3.0.1 BIN with esptool, or use **Settings → Firmware update** on a device already running v2.0.0 or later.
+- Flash the v3.0.2 BIN with esptool, or use **Settings → Firmware update** on a device already running v2.0.0 or later.
 - `/config.json` and `/signals.json` are preserved when the filesystem is not erased. V1 flat config and signals are normalised to the current schema on load.
 - A fresh device starts in setup mode; existing V1 configurations with login disabled remain open (change that in Settings).
 
